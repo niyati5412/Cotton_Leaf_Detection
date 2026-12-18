@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotton Leaf Disease Detection</title>
+<style>
+:root{--bg:#f3f9f1;--card:#fff;--ink:#12301d;--mute:#5d7566;--line:#e1ece0;--g1:#168a47;--g2:#4cc16f;--gsoft:#e8f6ea;--shadow:0 14px 40px rgba(22,110,62,.12);--r:24px}
+*{box-sizing:border-box}
+html{color-scheme:light;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;background:radial-gradient(900px 500px at 90% 20%,#e3f5e4 0,transparent 60%),radial-gradient(700px 400px at 0 70%,#fff6dc 0,transparent 55%),var(--bg);min-height:100vh}
+h1,h2,h3{margin:0 0 .4em;line-height:1.15;letter-spacing:-.01em}
+h3{font-size:1.1rem}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:56px 0 110px;background:linear-gradient(125deg,#0b5f33 0%,#168a47 50%,#58c778 100%);background-size:200% 200%;animation:flow 14s ease infinite}
+@keyframes flow{50%{background-position:100% 50%}}
+.hero .wrap{position:relative;z-index:2}
+.blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}
+.b1{width:420px;height:420px;right:-110px;top:-150px}.b2{width:260px;height:260px;left:-80px;bottom:-130px}
+.leaf{position:absolute;z-index:1;opacity:.95;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18));animation:float 7s ease-in-out infinite}
+.l1{width:90px;right:14%;top:40px}.l2{width:60px;right:30%;bottom:46px;animation-delay:-2s}.l3{width:120px;right:4%;bottom:40px;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-18px) rotate(10deg)}}
+.fluff{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.fluff i{position:absolute;top:-20px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.65);filter:blur(.6px);animation:fall var(--d) linear infinite,sway var(--s) ease-in-out infinite alternate;animation-delay:var(--l),0s}
+.branch{position:absolute;right:2%;bottom:-8px;width:min(350px,40vw);z-index:1;transform-origin:50% 100%;animation:sway2 6s ease-in-out infinite;filter:drop-shadow(0 10px 16px rgba(0,0,0,.18))}
+@keyframes sway2{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes fall{to{top:105%}}
+@keyframes sway{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
+.eb{width:96px;height:96px;transform-origin:50% 90%;animation:swing 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(22,110,62,.25))}
+@keyframes swing{50%{transform:rotate(9deg)}0%,100%{transform:rotate(-9deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.hero svg.wave{position:absolute;bottom:-1px;left:0;width:100%;height:60px;z-index:1}
+.logo{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:7px 18px 7px 10px;border-radius:99px;font-weight:600;font-size:.9rem;backdrop-filter:blur(8px)}
+.logo svg{width:22px;height:22px}
+h1{font-size:clamp(2.3rem,5.8vw,4rem);font-weight:800;margin:22px 0 14px;max-width:780px;text-shadow:0 4px 24px rgba(0,0,0,.15)}
+.sub{max-width:590px;font-size:1.12rem;opacity:.94;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:12px 22px;backdrop-filter:blur(8px);transition:.25s}
+.chip:hover{transform:translateY(-4px);background:rgba(255,255,255,.24)}
+.chip b{display:block;font-size:1.65rem;line-height:1.1}.chip span{font-size:.8rem;opacity:.92}
+.team{margin-top:22px;font-size:.88rem;opacity:.92}
+
+/* tabs */
+.tabs{display:flex;gap:6px;background:#fff;box-shadow:var(--shadow);border-radius:99px;padding:6px;width:fit-content;margin:-32px auto 36px;position:relative;z-index:3}
+.tabs button{border:0;background:none;font:inherit;font-weight:600;color:var(--mute);padding:11px 28px;border-radius:99px;cursor:pointer;transition:.25s}
+.tabs button:hover{color:var(--g1)}
+.tabs button.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 8px 18px rgba(22,138,71,.38)}
+section{display:none;padding-bottom:50px;animation:up .45s ease}
+section.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:var(--r);padding:28px;box-shadow:var(--shadow);border:1px solid var(--line);transition:.25s}
+.grid{display:grid;gap:22px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.ico{width:46px;height:46px;border-radius:14px;background:var(--gsoft);display:grid;place-items:center;font-size:1.4rem;margin-bottom:12px}
+.sec-t{text-align:center;margin:44px 0 18px}.sec-t h2{font-size:1.7rem}.sec-t p{color:var(--mute);margin:0}
+
+/* upload */
+.up{position:relative}
+#drop{position:relative;overflow:hidden;border:2.5px dashed #a9d9b6;background:linear-gradient(160deg,#f8fdf7,#eaf7ec);border-radius:20px;min-height:340px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;transition:.25s}
+#drop:hover,#drop.over{border-color:var(--g1);transform:translateY(-3px);box-shadow:0 16px 32px rgba(22,138,71,.18)}
+#drop .upi{width:74px;height:74px;border-radius:50%;background:#fff;box-shadow:0 8px 20px rgba(22,138,71,.2);display:grid;place-items:center;margin:0 auto 14px;color:var(--g1);animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+#drop .upi svg{width:34px;height:34px}
+#drop img{max-width:100%;max-height:300px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+#drop.busy::after{content:"";position:absolute;left:0;right:0;height:70px;top:-70px;background:linear-gradient(180deg,transparent,rgba(76,193,111,.55),transparent);animation:scan 1.4s linear infinite}
+@keyframes scan{to{top:100%}}
+.btn{width:100%;margin-top:18px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;font-size:1.08rem;cursor:pointer;box-shadow:0 10px 22px rgba(22,138,71,.34);transition:.25s}
+.btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 14px 28px rgba(22,138,71,.42)}
+.btn:disabled{background:#cbdacf;box-shadow:none;cursor:not-allowed}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+
+/* result */
+#out{position:relative;overflow:hidden}
+#out::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--ac,linear-gradient(90deg,var(--g1),var(--g2)))}
+.empty{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--mute)}
+.empty .big{font-size:4rem;animation:bob 3s ease-in-out infinite}
+.top{display:flex;align-items:center;gap:22px;margin:6px 0 14px}
+.ring{position:relative;width:124px;height:124px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle.v{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.5rem}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:4px 13px;border-radius:99px;margin-bottom:6px}
+.verdict{font-size:1.9rem;font-weight:800;line-height:1.1}
+.bar{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:.88rem;margin:8px 0}
+.track{height:10px;background:#edf4ec;border-radius:8px;overflow:hidden}.fill{height:100%;border-radius:8px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.tip{border-left:5px solid var(--ac);background:var(--gsoft);border-radius:6px 14px 14px 6px;padding:14px 16px;margin:12px 0;font-size:.94rem}
+.note{font-size:.85rem;color:var(--mute)}
+.err{color:#c2410c;font-weight:600}
+
+/* class cards + steps */
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.cc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;box-shadow:0 6px 18px rgba(22,110,62,.07);transition:.25s;border-bottom:4px solid var(--c)}
+.cc:hover{transform:translateY(-6px);box-shadow:0 14px 28px rgba(22,110,62,.15)}
+.cc i{font-style:normal;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;margin:0 auto 8px;background:color-mix(in srgb,var(--c) 15%,#fff);font-size:1.4rem}
+.cc b{font-size:.92rem;line-height:1.2;display:block}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.st{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(22,110,62,.07)}
+.st em{flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}
+.st p{margin:0;color:var(--mute);font-size:.9rem}.st b{display:block}
+
+/* info */
+.stat{text-align:center}.stat:hover,.card:hover{transform:translateY(-4px)}
+.stat b{display:block;font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.stat span{color:var(--mute);font-size:.88rem}
+ul{padding-left:1.1em;margin:.3em 0}li{margin:.4em 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:.74rem;text-transform:uppercase;letter-spacing:.07em}td.n{font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#cm{max-width:100%;border-radius:14px;display:block;margin:auto}
+.hide{display:none!important}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:0 0 36px}
+@media(max-width:600px){.bar{grid-template-columns:105px 1fr 46px}.top{flex-direction:column;align-items:flex-start}.tabs button{padding:10px 16px}.branch{width:48vw;right:-6%}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="boll" viewBox="0 0 64 64">
+<g fill="#fff" stroke="#d3e2d0" stroke-width="1"><circle cx="32" cy="14" r="9"/><circle cx="21" cy="19" r="9"/><circle cx="43" cy="19" r="9"/><circle cx="15" cy="30" r="8"/><circle cx="49" cy="30" r="8"/><circle cx="25" cy="27" r="9"/><circle cx="39" cy="27" r="9"/><circle cx="32" cy="32" r="8"/></g>
+<path d="M32 62L9 33Q22 33 32 47Z" fill="#7a4d2a"/><path d="M32 62L55 33Q42 33 32 47Z" fill="#7a4d2a"/><path d="M32 62L21 38Q32 31 43 38Z" fill="#5e3a1d"/><rect x="30" y="58" width="4" height="6" fill="#3e6b2f"/>
+</symbol></defs></svg>
+<div class="hero">
+  <div class="fluff" id="fluff"></div><div class="blob b1"></div><div class="blob b2"></div>
+  <div class="wrap">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c0-9 5-15 15-16 0 10-6 15-15 16z"/><path d="M5 21c3-5 6-8 10-10"/></svg>AI Crop Health</div>
+    <h1>Cotton Leaf Disease Detection</h1>
+    <p class="sub">Upload a photo of a cotton leaf and our EfficientNetV2-S deep learning model tells you in seconds if it is healthy or which problem it has.</p>
+    <div class="chips">
+      <div class="chip"><b>97.16%</b><span>Test accuracy</span></div>
+      <div class="chip"><b>6</b><span>Leaf conditions</span></div>
+      <div class="chip"><b>3,032</b><span>Images used</span></div>
+    </div>
+  </div>
+  <svg class="branch" viewBox="0 0 320 270" aria-hidden="true"><g class="bg">
+<path d="M150 262C150 205 170 160 190 125" fill="none" stroke="#0a4d2a" stroke-width="5" stroke-linecap="round"/>
+<path d="M158 205C130 182 108 168 88 150" fill="none" stroke="#0a4d2a" stroke-width="4" stroke-linecap="round"/>
+<path d="M168 175C205 168 255 160 275 140" fill="none" stroke="#0a4d2a" stroke-width="4" stroke-linecap="round"/>
+<path d="M152 235C120 232 100 215 92 200 118 196 142 208 152 235Z" fill="#2fb566"/>
+<path d="M156 228C190 226 210 208 216 194 190 190 166 202 156 228Z" fill="#2fb566"/>
+<path d="M120 168C100 150 100 130 108 118 126 130 130 150 120 168Z" fill="#43c477"/>
+<path d="M215 150C232 168 252 170 266 166 258 150 236 142 215 150Z" fill="#43c477"/>
+<use href="#boll" x="146" y="37" width="88" height="88"/>
+<use href="#boll" x="44" y="62" width="88" height="88"/>
+<use href="#boll" x="243" y="80" width="64" height="64"/></g></svg>
+  <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none"><path fill="#f3f9f1" d="M0 30C240 70 480 0 720 25s480 40 720 5V60H0z"/></svg>
+</div>
+
+<div class="wrap">
+<div class="tabs" id="tabs">
+  <button data-t="demo" class="on">Live Detection</button>
+  <button data-t="res">Results</button>
+</div>
+
+<section id="demo" class="on">
+  <div class="grid g2">
+    <div class="card up">
+      <div id="drop"><div id="ph"><div class="upi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div><h3>Drop a leaf image here</h3><span class="note">or click to browse &middot; JPG / PNG</span></div><img id="prev" class="hide" alt="Selected leaf"></div>
+      <input type="file" id="file" accept="image/*" class="hide">
+      <button class="btn" id="go" disabled>Analyse leaf</button>
+      <p id="msg" class="note" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card" id="out"><div class="empty"><svg class="eb" viewBox="0 0 64 64"><use href="#boll"/></svg><h3>Your result will appear here</h3><span class="note">Upload a leaf photo and press Analyse</span></div></div>
+  </div>
+  <p class="note" style="margin-top:16px;text-align:center">Works best on a close-up of a single leaf. The model always picks one of the 6 classes, even for a photo that is not a cotton leaf, so low confidence means the result should not be trusted.</p>
+
+  <div class="sec-t"><h2>How it works</h2><p>Three simple steps</p></div>
+  <div class="steps">
+    <div class="st"><em>1</em><div><b>Upload</b><p>Add a clear photo of one cotton leaf.</p></div></div>
+    <div class="st"><em>2</em><div><b>Analyse</b><p>The model resizes it to 224 &times; 224 and predicts.</p></div></div>
+    <div class="st"><em>3</em><div><b>Get advice</b><p>See the condition, confidence and what to do next.</p></div></div>
+  </div>
+
+  <div class="sec-t"><h2>What it can detect</h2><p>6 leaf conditions</p></div>
+  <div class="cls" id="cls"></div>
+</section>
+
+<section id="res">
+  <div class="grid g4" style="margin-bottom:22px">
+    <div class="card stat"><b>97.16%</b><span>Test accuracy (457 unseen images)</span></div>
+    <div class="card stat"><b>0.1024</b><span>Test loss</span></div>
+    <div class="card stat"><b>0.96</b><span>Macro F1-score</span></div>
+    <div class="card stat"><b>0.97</b><span>Weighted F1-score</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Per-class test performance</h3>
+      <table><thead><tr><th>Class</th><th>Prec.</th><th>Recall</th><th>F1</th><th>Images</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="card"><h3>Model comparison (validation set)</h3><div id="cmp"></div>
+      <p class="note">EfficientNetV2-S was chosen. The ensemble gained only 0.44%, about 2 images out of 455, which did not justify running two models. The final 97.16% test score was measured once, after this choice.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px"><h3>Confusion matrix</h3>
+    <img id="cm" src="/results/5_confusion_matrix.png" alt="Confusion matrix" onerror="this.classList.add('hide');document.getElementById('cmmiss').classList.remove('hide')">
+    <p id="cmmiss" class="note hide">Copy <code>5_confusion_matrix.png</code> into <code>static/results/</code> to show it here.</p></div>
+  <div class="card" style="margin-top:22px"><h3>Observations</h3>
+    <ul><li>Herbicide Growth Damage was classified perfectly (F1 1.00) and Healthy almost perfectly (0.99).</li><li>Bacterial Blight has the lowest recall (0.89), so some blight leaves were missed. It also has the fewest training images.</li><li>Leaf Hopper Jassids has the lowest precision (0.87): some other leaves were labelled as jassid damage.</li><li>Validation (97.14%) and test (97.16%) accuracy are almost identical, which suggests the model generalises and is not just memorising.</li></ul></div>
+</section>
+
+</div>
+<footer>Cotton Leaf Disease Detection &middot; EfficientNetV2-S</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const nice=s=>s.replaceAll('_',' ');
+const COL={Healthy:'#2e9e5b',Bacterial_Blight:'#d9483f',Curl_Virus:'#8e5bd1',Herbicide_Growth_Damage:'#e8962e',Leaf_Hopper_Jassids:'#1f8fbf',Leaf_Redding:'#c2410c'};
+const EMO={Healthy:'🌿',Bacterial_Blight:'🦠',Curl_Virus:'🌀',Herbicide_Growth_Damage:'🧪',Leaf_Hopper_Jassids:'🐛',Leaf_Redding:'🍂'};
+const TIPS={
+ Healthy:"No disease signs detected. Keep regular monitoring.",
+ Bacterial_Blight:"Angular, water-soaked spots on leaves. Use resistant varieties and avoid overhead irrigation; ask an agriculture officer about copper-based sprays.",
+ Curl_Virus:"Leaf Curl Virus is spread by whitefly. Control whitefly, remove badly infected plants and use tolerant varieties.",
+ Herbicide_Growth_Damage:"Distorted growth usually from herbicide drift. Avoid spraying in wind; mild cases may recover.",
+ Leaf_Hopper_Jassids:"Sucking insect pest that causes yellowing and curling of leaf edges. Scout fields and follow local pest-control advice.",
+ Leaf_Redding:"Reddening is often linked to nutrient deficiency or stress. Check fertiliser balance and irrigation."
+};
+const fl=$('fluff');for(let i=0;i<16;i++){const e=document.createElement('i'),z=3+Math.random()*5;e.style.cssText='left:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;opacity:'+(.4+Math.random()*.4)+';--d:'+(10+Math.random()*10)+'s;--s:'+(3+Math.random()*3)+'s;--l:-'+Math.random()*16+'s';fl.appendChild(e)}
+$('cls').innerHTML=Object.keys(COL).map(k=>'<div class="cc" style="--c:'+COL[k]+'"><i>'+EMO[k]+'</i><b>'+nice(k)+'</b></div>').join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button,section').forEach(e=>e.classList.remove('on'));
+ b.classList.add('on');$(b.dataset.t).classList.add('on')});
+let file=null;const drop=$('drop'),inp=$('file');
+function setFile(f){if(!f||!f.type.startsWith('image/'))return;file=f;
+ $('prev').src=URL.createObjectURL(f);$('prev').classList.remove('hide');$('ph').classList.add('hide');
+ $('go').disabled=false;$('msg').textContent=f.name}
+drop.onclick=()=>inp.click();inp.onchange=()=>setFile(inp.files[0]);
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>setFile(ev.dataTransfer.files[0]));
+$('go').onclick=async()=>{
+ const fd=new FormData();fd.append('image',file);
+ $('go').disabled=true;$('go').innerHTML='<span class="spin"></span>Analysing...';$('msg').textContent='';drop.classList.add('busy');
+ try{const r=await fetch('/predict',{method:'POST',body:fd});const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'Prediction failed');show(d);
+ }catch(e){$('msg').innerHTML='<span class="err">'+e.message+'. Is app.py running?</span>'}
+ drop.classList.remove('busy');$('go').disabled=false;$('go').textContent='Analyse leaf';};
+function show(d){
+ const c=COL[d.label]||'#168a47',low=d.confidence<0.6,C=2*Math.PI*50,pct=(d.confidence*100).toFixed(1);
+ const sorted=[...d.probs].sort((a,b)=>b.p-a.p);
+ $('out').style.setProperty('--ac',c);
+ $('out').innerHTML=
+ '<div class="top"><div class="ring"><svg width="124" height="124" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#edf4ec" stroke-width="12"/><circle class="v" id="rv" cx="60" cy="60" r="50" fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'"/></svg><b>'+Math.round(d.confidence*100)+'%</b></div>'+
+ '<div><span class="tag" style="background:'+(low?'#fde8d8':c+'22')+';color:'+(low?'#c2410c':c)+'">'+(low?'Low confidence: do not trust':'Confidence '+pct+'%')+'</span><div class="verdict" style="color:'+c+'">'+(EMO[d.label]||'')+' '+nice(d.label)+'</div></div></div>'+
+ '<div class="tip">'+TIPS[d.label]+'</div>'+
+ sorted.map(x=>'<div class="bar"><span>'+nice(x.label)+'</span><div class="track"><div class="fill" data-w="'+(x.p*100)+'" style="width:0;background:'+(COL[x.label]||'#168a47')+'"></div></div><span>'+(x.p*100).toFixed(1)+'%</span></div>').join('')+
+ '<p class="note" style="margin-bottom:0">General guidance only. Confirm with an agriculture expert before treating crops.</p>';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{$('rv').style.strokeDashoffset=C*(1-d.confidence);document.querySelectorAll('#out .fill').forEach(f=>f.style.width=f.dataset.w+'%')}));
+}
+const REP=[['Bacterial_Blight',.94,.89,.92,38],['Curl_Virus',.95,.97,.96,65],['Healthy',1,.98,.99,191],['Herbicide_Growth_Damage',1,1,1,42],['Leaf_Hopper_Jassids',.87,.97,.92,34],['Leaf_Redding',.97,.97,.97,87]];
+$('rows').innerHTML=REP.map(r=>'<tr><td><span class="dot" style="background:'+COL[r[0]]+'"></span>'+nice(r[0])+'</td><td class="n">'+r[1].toFixed(2)+'</td><td class="n">'+r[2].toFixed(2)+'</td><td class="n">'+r[3].toFixed(2)+'</td><td class="n">'+r[4]+'</td></tr>').join('');
+const CMP=[['MobileNetV2',94.07,'#a9bfaf'],['EfficientNetV2-S (final)',97.14,'#168a47'],['Ensemble of both',97.58,'#a9bfaf']];
+$('cmp').innerHTML=CMP.map(c=>'<div class="bar" style="grid-template-columns:170px 1fr 56px"><span>'+c[0]+'</span><div class="track"><div class="fill" style="width:'+(c[1]-80)*5+'%;background:'+c[2]+'"></div></div><span>'+c[1]+'%</span></div>').join('')+'<p class="note">Bars start at 80% to make the gap visible.</p>';
+</script>
+</body>
+</html>
